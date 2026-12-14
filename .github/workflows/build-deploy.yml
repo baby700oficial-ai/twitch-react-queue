@@ -16,11 +16,11 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     env:
-      VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
+      VITE_TWITCH_CLIENT_ID: 4bwmm822ydwvlnm6bhwtff1j609lm6
       VITE_UMAMI_SRC: ${{ secrets.VITE_UMAMI_SRC }}
       VITE_UMAMI_WEBSITE_ID: ${{ secrets.VITE_UMAMI_WEBSITE_ID }}
-      VITE_TWITCH_REDIRECT_URI: https://enjoythefun.github.io/twitch-react-queue/auth
-      VITE_BASEPATH: /twitch-react-queue/
+      VITE_TWITCH_REDIRECT_URI: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/auth
+      VITE_BASEPATH: /${{ github.event.repository.name }}/
       VITE_LOG_LEVEL: warn
 
     steps:

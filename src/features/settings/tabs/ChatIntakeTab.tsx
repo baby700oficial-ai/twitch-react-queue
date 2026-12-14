@@ -1,4 +1,4 @@
-import { Box, Button, Code, Divider, Group, Stack, Switch, Text, TextInput, useMantineTheme } from '@mantine/core';
+import { Box, Button, Code, Divider, Group, Stack, Switch, Text, Textarea, TextInput, useMantineTheme } from '@mantine/core';
 import React from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
@@ -92,6 +92,17 @@ function ChatIntakeTab({ form }: SettingsTabProps) {
         <Text size="xs" color="dimmed">
           Accepts paid Twitch power-up/cheer-style link messages.
         </Text>
+      </Stack>
+
+      <Stack spacing={4}>
+        <Textarea
+          label="Ignored commands (one per line)"
+          description="Links in chat messages starting with one of these are not added to the queue, e.g. song requests for Nightbot. Leave empty to accept all."
+          minRows={3}
+          placeholder={"!sr\n!songrequest"}
+          {...form.getInputProps('ignoredMessagePrefixes')}
+          style={{ resize: 'none' }}
+        />
       </Stack>
 
       <Divider label="Channel points & power-ups" labelPosition="center" mt="xs" />

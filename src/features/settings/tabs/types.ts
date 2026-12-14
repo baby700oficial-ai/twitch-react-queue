@@ -8,6 +8,7 @@ export interface SettingsFormValues {
   layout: string;
   blockedSubmitters: string;
   blockedCreators: string;
+  ignoredMessagePrefixes: string;
   blurredProviders: string[];
   allowRedditNsfw: boolean;
   skipThreshold?: number;

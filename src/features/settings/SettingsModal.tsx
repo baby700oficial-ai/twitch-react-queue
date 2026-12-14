@@ -15,6 +15,7 @@ import { selectClipLimit, selectLayout, selectProviders } from '../clips/clipQue
 import {
   selectChannel,
   selectCommandPrefix,
+  selectIgnoredMessagePrefixes,
   settingsChanged,
   selectClipMemoryRetentionDays,
   selectSkipThreshold,
@@ -66,6 +67,7 @@ export function SettingsModal({ closeModal }: { closeModal: () => void }) {
 
   const existingBlockedSubmitters = useAppSelector((s) => s.settings.blockedSubmitters) || [];
   const existingBlockedCreators = useAppSelector((s) => s.settings.blockedCreators) || [];
+  const existingIgnoredMessagePrefixes = useAppSelector(selectIgnoredMessagePrefixes);
   const existingBlurred = useAppSelector((s) => s.settings.blurredProviders) || [];
   const existingAllowRedditNsfw = useAppSelector(selectAllowRedditNsfw);
   const existingSkipThreshold = useAppSelector(selectSkipThreshold);
@@ -99,6 +101,7 @@ export function SettingsModal({ closeModal }: { closeModal: () => void }) {
       layout,
       blockedSubmitters: existingBlockedSubmitters.join('\n'),
       blockedCreators: existingBlockedCreators.join('\n'),
+      ignoredMessagePrefixes: existingIgnoredMessagePrefixes.join('\n'),
       blurredProviders: existingBlurred,
       allowRedditNsfw: existingAllowRedditNsfw,
       skipThreshold: existingSkipThreshold,
@@ -142,6 +145,10 @@ export function SettingsModal({ closeModal }: { closeModal: () => void }) {
           ...settings,
           blockedSubmitters: blockedSubmittersArr,
           blockedCreators: blockedCreatorsArr,
+          ignoredMessagePrefixes: (settings.ignoredMessagePrefixes || '')
+            .split('\n')
+            .map((s: string) => s.trim())
+            .filter((s: string) => s.length > 0),
           blurredProviders: settings.blurredProviders || [],
           allowRedditNsfw: settings.allowRedditNsfw,
           voteYeaKeyword: settings.voteYeaKeyword?.trim() || 'VoteYea',

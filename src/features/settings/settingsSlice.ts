@@ -6,6 +6,8 @@ import { authenticateWithToken } from '../auth/authSlice';
 import { legacyDataMigrated } from '../migration/legacyMigration';
 import { AllSettings, ColorScheme, ObservedChannelPointsRedemption } from './models';
 
+export const DEFAULT_IGNORED_MESSAGE_PREFIXES = ['!sr', '!songrequest', '!songs request'];
+
 interface SettingsState {
   colorScheme: ColorScheme | null;
   channel?: string;
@@ -14,6 +16,7 @@ interface SettingsState {
   blockedSubmitters: string[];
   blockedCreators: string[];
   favoriteSubmitters: string[];
+  ignoredMessagePrefixes?: string[];
   blurredProviders: string[];
   allowRedditNsfw: boolean;
   showTopSubmitters?: boolean;
@@ -50,6 +53,7 @@ const initialState: SettingsState = {
   blockedSubmitters: [],
   blockedCreators: [],
   favoriteSubmitters: [],
+  ignoredMessagePrefixes: DEFAULT_IGNORED_MESSAGE_PREFIXES,
   blurredProviders: [],
   allowRedditNsfw: false,
   showTopSubmitters: false,
@@ -104,6 +108,9 @@ const settingsSlice = createSlice({
       }
       if (payload.blockedCreators) {
         state.blockedCreators = payload.blockedCreators.map((s: string) => s.trim().toLowerCase()).filter(Boolean);
+      }
+      if (payload.ignoredMessagePrefixes) {
+        state.ignoredMessagePrefixes = payload.ignoredMessagePrefixes.map((s) => s.trim().toLowerCase()).filter(Boolean);
       }
       if (payload.favoriteSubmitters) {
         state.favoriteSubmitters = payload.favoriteSubmitters.map((s: string) => s.trim().toLowerCase()).filter(Boolean);
@@ -300,6 +307,8 @@ const settingsSlice = createSlice({
 const selectSettings = (state: RootState): SettingsState => state.settings;
 export const selectChannel = (state: RootState) => state.settings.channel;
 export const selectCommandPrefix = (state: RootState) => state.settings.commandPrefix;
+export const selectIgnoredMessagePrefixes = (state: RootState) =>
+  state.settings.ignoredMessagePrefixes ?? DEFAULT_IGNORED_MESSAGE_PREFIXES;
 export const selectBlockedSubmitters = (state: RootState) => state.settings.blockedSubmitters || [];
 export const selectBlockedCreators = (state: RootState) => state.settings.blockedCreators || [];
 export const selectFavoriteSubmitters = (state: RootState) => state.settings.favoriteSubmitters || [];

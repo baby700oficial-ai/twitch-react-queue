@@ -2,7 +2,7 @@ import { Middleware, isAnyOf } from '@reduxjs/toolkit';
 import type { AppMiddlewareAPI, RootState } from '../../app/store';
 import { Client, ChatUserstate, DeleteUserstate } from 'tmi.js';
 import { logout, authenticateWithToken, validateToken } from '../auth/authSlice';
-import { channelChanged, settingsChanged, channelPointsRedemptionObserved } from '../settings/settingsSlice';
+import { channelChanged, settingsChanged, channelPointsRedemptionObserved, selectIgnoredMessagePrefixes } from '../settings/settingsSlice';
 import { createLogger } from '../../common/logging';
 import { getUrlFromMessage, getNoteFromMessage } from '../../common/utils';
 import { showNotification } from '@mantine/notifications';
@@ -277,6 +277,15 @@ const createClient = ({ token, username }: { token: string; username: string }) 
   return client;
 };
 
+export const isIgnoredMessage = (storeApi: Pick<AppMiddlewareAPI, 'getState'>, message: string) => {
+  const normalized = message.trimStart().toLowerCase();
+  return selectIgnoredMessagePrefixes(storeApi.getState()).some((prefix) => {
+    if (!normalized.startsWith(prefix)) return false;
+    const next = normalized.charAt(prefix.length);
+    return next === '' || /\s/.test(next);
+  });
+};
+
 const handleMessage =
   (storeApi: AppMiddlewareAPI) => (channel: string, chatUserstate: ChatUserstate, message: string, _self: boolean) => {
     const tags = chatUserstate as unknown as Record<string, unknown>;
@@ -347,7 +356,7 @@ const handleMessage =
       }));
     }
 
-    const url = getUrlFromMessage(message);
+    const url = isIgnoredMessage(storeApi, message) ? undefined : getUrlFromMessage(message);
     if (url) {
       const matchedTargetReward = redemptionId ? isTargetRedemption('', configuredTags) : false;
       const matchedPendingRedemption = !matchedTargetReward && consumePendingRedemption(senderUsername || userstate.username);

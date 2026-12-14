@@ -14,6 +14,7 @@ export interface AllSettings {
   blockedSubmitters?: string[];
   blockedCreators?: string[];
   favoriteSubmitters?: string[];
+  ignoredMessagePrefixes?: string[];
 
   enabledProviders?: string[];
   blurredProviders?: string[];
